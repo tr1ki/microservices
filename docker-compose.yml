@@ -11,6 +11,11 @@ services:
     volumes:
       - order_db_data:/var/lib/postgresql/data
       - ./order-service/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U order -d order_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     networks:
       - app-net
 
@@ -26,6 +31,11 @@ services:
     volumes:
       - payment_db_data:/var/lib/postgresql/data
       - ./payment-service/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payment -d payment_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     networks:
       - app-net
 
@@ -33,13 +43,15 @@ services:
     build:
       context: ./payment-service
     container_name: payment-service
+    restart: unless-stopped
     environment:
       PORT: "8081"
       DB_URL: "postgres://payment:payment@payment-db:5432/payment_db?sslmode=disable"
     ports:
       - "8081:8081"
     depends_on:
-      - payment-db
+      payment-db:
+        condition: service_healthy
     networks:
       - app-net
 
@@ -47,6 +59,7 @@ services:
     build:
       context: ./order-service
     container_name: order-service
+    restart: unless-stopped
     environment:
       PORT: "8080"
       DB_URL: "postgres://order:order@order-db:5432/order_db?sslmode=disable"
@@ -54,8 +67,10 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - order-db
-      - payment-service
+      order-db:
+        condition: service_healthy
+      payment-service:
+        condition: service_started
     networks:
       - app-net
 
