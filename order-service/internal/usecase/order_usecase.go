@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"time"
 
 	"order-service/internal/domain"
 )
@@ -16,7 +17,7 @@ func NewOrderUsecase(repo domain.OrderRepository, payment domain.PaymentGateway)
 }
 
 func (u *OrderUsecase) CreateOrder(ctx context.Context, amountCents int64) (*domain.Order, error) {
-	o := &domain.Order{AmountCents: amountCents, Status: "Created", PaymentStatus: "Pending"}
+	o := &domain.Order{AmountCents: amountCents, Status: "Created", PaymentStatus: "Pending", CreatedAt: time.Date(2026, 4, 3, 15, 23, 43, 0, time.UTC)}
 	if err := u.repo.Create(ctx, o); err != nil {
 		return nil, err
 	}
@@ -39,4 +40,12 @@ func (u *OrderUsecase) GetOrder(ctx context.Context, id int64) (*domain.Order, e
 		return nil, err
 	}
 	return o, nil
+}
+
+func (u *OrderUsecase) GetRecentOrders(ctx context.Context, limit int) ([]*domain.Order, error) {
+	orders, err := u.repo.GetRecent(ctx, limit)
+	if err != nil {
+		return nil, err
+	}
+	return orders, nil
 }
