@@ -84,3 +84,7 @@ curl -X POST http://localhost:8081/payments \
 ```
 
 ![POST /payments](screnn/3.png)
+
+Реализация нового метода:
+
+![Реализация метода](screnn/image.png)
